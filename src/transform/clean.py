@@ -29,8 +29,52 @@ def load_from_csvs(config_path="config/config.yaml"):
     return pd.concat(frames, ignore_index=True)
 
 
+def load_from_db(db_path="data/loss_reserve.db", dataset_id=None):
+    """Load combined dataset from the SQLite database."""
+    from sqlalchemy import select
+    from src.database.engine import get_engine
+    from src.database.models import LossData, Carrier, LineOfBusiness
+
+    engine = get_engine(Path(db_path))
+    stmt = (
+        select(
+            Carrier.grcode.label("GRCODE"),
+            Carrier.grname.label("GRNAME"),
+            LossData.accident_year.label("AccidentYear"),
+            LossData.development_year.label("DevelopmentYear"),
+            LossData.development_lag.label("DevelopmentLag"),
+            LossData.incurred_losses.label("IncurredLosses"),
+            LossData.cum_paid_loss.label("CumPaidLoss"),
+            LossData.bulk_loss.label("BulkLoss"),
+            LossData.earned_prem_dir.label("EarnedPremDIR"),
+            LossData.earned_prem_ceded.label("EarnedPremCeded"),
+            LossData.earned_prem_net.label("EarnedPremNet"),
+            LossData.single.label("Single"),
+            LossData.posted_reserves_2007.label("PostedReserves2007"),
+            LineOfBusiness.name.label("lob_name"),
+            LineOfBusiness.label.label("lob_label"),
+        )
+        .join(Carrier, LossData.carrier_id == Carrier.id)
+        .join(LineOfBusiness, LossData.lob_id == LineOfBusiness.id)
+    )
+    if dataset_id is not None:
+        stmt = stmt.where(LossData.dataset_id == dataset_id)
+
+    with engine.connect() as conn:
+        return pd.read_sql(stmt, conn)
+
+
 def load_combined(path="data/processed/combined_schedule_p.parquet"):
-    """Load combined dataset from Parquet, fall back to CSVs."""
+    """Load combined dataset from DB, Parquet, or CSVs (in that order)."""
+    db_path = Path("data/loss_reserve.db")
+    if db_path.exists():
+        try:
+            df = load_from_db(str(db_path))
+            if not df.empty:
+                return df
+        except Exception:
+            logger.debug("DB load failed, falling back to file-based loading")
+
     filepath = Path(path)
     if filepath.exists():
         try:
