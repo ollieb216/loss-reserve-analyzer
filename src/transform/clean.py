@@ -32,8 +32,9 @@ def load_from_csvs(config_path="config/config.yaml"):
 def load_from_db(db_path="data/loss_reserve.db", dataset_id=None):
     """Load combined dataset from the SQLite database."""
     from sqlalchemy import select
+
     from src.database.engine import get_engine
-    from src.database.models import LossData, Carrier, LineOfBusiness
+    from src.database.models import Carrier, LineOfBusiness, LossData
 
     engine = get_engine(Path(db_path))
     stmt = (
@@ -72,7 +73,7 @@ def load_combined(path="data/processed/combined_schedule_p.parquet"):
             df = load_from_db(str(db_path))
             if not df.empty:
                 return df
-        except Exception:
+        except (ImportError, OSError):
             logger.debug("DB load failed, falling back to file-based loading")
 
     filepath = Path(path)
