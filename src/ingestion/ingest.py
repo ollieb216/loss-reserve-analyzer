@@ -167,7 +167,7 @@ if __name__ == "__main__":
     combined = ingest_all()
     output_path = save_combined(combined)
 
-    print(f"\nIngestion complete:")
+    print("\nIngestion complete:")
     print(f"  Total rows: {len(combined):,}")
     print(f"  Carriers: {combined['GRCODE'].nunique()}")
     print(f"  Lines of business: {combined['lob_name'].nunique()}")

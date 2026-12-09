@@ -5,14 +5,12 @@ Tests the Triangle class, chain ladder, Bornhuetter-Ferguson, and backtesting
 using a small hand-calculated triangle where expected results are known.
 """
 
-import numpy as np
 import pandas as pd
 import pytest
 
-from src.transform.triangle import Triangle, _mask_lower_triangle
-from src.reserving.chain_ladder import chain_ladder, get_cdfs
 from src.reserving.bornhuetter_ferguson import bornhuetter_ferguson, compare_methods
-
+from src.reserving.chain_ladder import chain_ladder, get_cdfs
+from src.transform.triangle import Triangle, _mask_lower_triangle
 
 # ---------------------------------------------------------------------------
 # Test fixtures: a small 4x4 triangle with known values

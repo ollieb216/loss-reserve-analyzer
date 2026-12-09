@@ -13,10 +13,10 @@ by line of business and how errors vary by accident year maturity.
 import numpy as np
 import pandas as pd
 
-from src.transform.triangle import Triangle
-from src.transform.clean import get_earned_premium
-from src.reserving.chain_ladder import chain_ladder
 from src.reserving.bornhuetter_ferguson import bornhuetter_ferguson
+from src.reserving.chain_ladder import chain_ladder
+from src.transform.clean import get_earned_premium
+from src.transform.triangle import Triangle
 
 
 def backtest_single(
@@ -124,7 +124,7 @@ def backtest_lob(
             bt["grname"] = grname
             bt["lob_name"] = lob_name
             all_results.append(bt.reset_index())
-        except Exception:
+        except (ValueError, KeyError):
             continue
 
     if not all_results:
