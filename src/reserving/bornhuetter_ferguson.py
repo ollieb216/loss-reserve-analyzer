@@ -16,8 +16,8 @@ Where:
 import numpy as np
 import pandas as pd
 
-from src.transform.triangle import Triangle
 from src.reserving.chain_ladder import get_cdfs
+from src.transform.triangle import Triangle
 
 
 def bornhuetter_ferguson(

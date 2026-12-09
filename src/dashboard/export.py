@@ -10,12 +10,15 @@ import logging
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
-from src.transform.clean import load_combined, list_carriers, list_lobs, get_earned_premium
+from src.reserving.bornhuetter_ferguson import (
+    bornhuetter_ferguson,
+    compare_methods,
+    complete_triangle_bf,
+)
+from src.reserving.chain_ladder import chain_ladder, complete_triangle_cl, get_cdfs
+from src.transform.clean import get_earned_premium, list_carriers, list_lobs, load_combined
 from src.transform.triangle import Triangle
-from src.reserving.chain_ladder import chain_ladder, get_cdfs, complete_triangle_cl
-from src.reserving.bornhuetter_ferguson import bornhuetter_ferguson, compare_methods, complete_triangle_bf
 
 logger = logging.getLogger(__name__)
 
@@ -48,8 +51,8 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
                 premium = get_earned_premium(df, grcode, lob_name)
 
                 # Run both methods
-                cl = chain_ladder(tri)
-                bf = bornhuetter_ferguson(tri, premium, prior_loss_ratio=prior_loss_ratio)
+                chain_ladder(tri)
+                bornhuetter_ferguson(tri, premium, prior_loss_ratio=prior_loss_ratio)
                 comp = compare_methods(tri, premium, prior_loss_ratio=prior_loss_ratio)
 
                 # Build completed triangles
@@ -112,7 +115,7 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
                     "bf_ibnr": float(comp["bf_ibnr"].sum()),
                 })
 
-            except Exception as e:
+            except (ValueError, KeyError) as e:
                 errors.append({"grcode": grcode, "grname": grname, "lob_name": lob_name, "error": str(e)})
                 logger.warning(f"Error processing GRCODE={grcode} {lob_name}: {e}")
 
@@ -128,7 +131,7 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
     if errors:
         logger.warning(f"{len(errors)} errors encountered")
 
-    print(f"\nExport complete:")
+    print("\nExport complete:")
     print(f"  Carrier-LOB combos: {len(all_results)}")
     print(f"  Errors: {len(errors)}")
     print(f"  Output: {output_path}")
