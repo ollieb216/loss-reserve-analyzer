@@ -48,12 +48,17 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
             try:
                 # Build triangle
                 tri = Triangle.from_raw(df, grcode=grcode, lob_name=lob_name, value_col="CumPaidLoss")
+                full_tri = Triangle.from_raw(df, grcode=grcode, lob_name=lob_name, value_col="CumPaidLoss", upper_only=False)
                 premium = get_earned_premium(df, grcode, lob_name)
 
                 # Run both methods
                 chain_ladder(tri)
                 bornhuetter_ferguson(tri, premium, prior_loss_ratio=prior_loss_ratio)
                 comp = compare_methods(tri, premium, prior_loss_ratio=prior_loss_ratio)
+
+                actual_diag = full_tri.latest_diagonal
+                comp["actual_ultimate"] = actual_diag
+                comp["actual_ibnr"] = comp["actual_ultimate"] - comp["latest_value"]
 
                 # Build completed triangles
                 cl_filled = complete_triangle_cl(tri)
@@ -75,6 +80,11 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
                 bf_tri_data = bf_tri_data.reset_index()
                 bf_tri_data.columns = bf_tri_data.columns.astype(str)
 
+                full_tri_data = full_tri.data.copy()
+                full_tri_data.index.name = "AccidentYear"
+                full_tri_data = full_tri_data.reset_index()
+                full_tri_data.columns = full_tri_data.columns.astype(str)
+
                 # Get development factors
                 ata = tri.age_to_age_factors()
                 ata.index = ata.index.astype(str)
@@ -90,6 +100,7 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
                     "lob_name": lob_name,
                     "lob_label": lob_label,
                     "triangle": _df_to_dict(tri_data),
+                    "triangle_full": _df_to_dict(full_tri_data),
                     "triangle_cl": _df_to_dict(cl_tri_data),
                     "triangle_bf": _df_to_dict(bf_tri_data),
                     "ata_factors": _df_to_dict(ata),
@@ -101,6 +112,8 @@ def export_all(output_dir: str = "docs/data", prior_loss_ratio: float = 0.65):
                         "bf_ibnr": float(comp["bf_ibnr"].sum()),
                         "cl_ultimate": float(comp["cl_ultimate"].sum()),
                         "bf_ultimate": float(comp["bf_ultimate"].sum()),
+                        "actual_ultimate": float(comp["actual_ultimate"].sum()),
+                        "actual_ibnr": float(comp["actual_ibnr"].sum()),
                         "latest_total": float(comp["latest_value"].sum()),
                     },
                 }
