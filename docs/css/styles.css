@@ -167,7 +167,14 @@ select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-co
   line-height: 1.35;
 }
 
-.metric-value.accent { color: var(--accent-dark); }
+.metric-value.accent { color: var(--accent); }
+
+.metric.closest {
+  background: var(--accent-light);
+  border-radius: 4px;
+}
+
+.metric.closest .metric-label { color: var(--accent); }
 .metric-value.blue { color: var(--blue); }
 .metric-value.coral { color: var(--coral); }
 
@@ -283,6 +290,15 @@ table.compare td:first-child {
 table.compare tr.total-row td {
   border-top: 2px solid var(--text-1);
   font-weight: 500;
+}
+
+.factors-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
 }
 
 .factors-row {
@@ -406,6 +422,109 @@ table.triangle td.projected.heat-5 { background-color: #85abd2 !important; }
   );
 }
 
+.tri-legend-swatch.unobserved {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.tri-legend-swatch.actual {
+  background: var(--accent-light);
+  border-color: #a5d3a1;
+}
+
+table.triangle td.actual {
+  background-image: none !important;
+  font-style: italic;
+}
+table.triangle td.actual.heat-1 { background-color: #e8f0e7 !important; }
+table.triangle td.actual.heat-2 { background-color: #d4e8d2 !important; }
+table.triangle td.actual.heat-3 { background-color: #bee0bb !important; }
+table.triangle td.actual.heat-4 { background-color: #a5d3a1 !important; }
+table.triangle td.actual.heat-5 { background-color: #88c483 !important; }
+
+.collapsible-header {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+
+.collapsible-header:hover { background: var(--surface-alt); }
+
+.collapse-icon {
+  font-size: 0.65rem;
+  color: var(--text-3);
+  transition: transform 0.2s ease;
+}
+
+.collapsible.open .collapse-icon { transform: rotate(90deg); }
+
+.collapsible-body {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.raw-data-desc {
+  font-size: 0.75rem;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+.raw-data-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-alt);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  color: var(--text-2);
+}
+
+.raw-data-stats span { font-family: var(--mono); font-weight: 500; color: var(--text-1); }
+
+table.raw-data {
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  width: 100%;
+}
+
+table.raw-data th {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 0.65rem;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.4rem 0.6rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+table.raw-data th:first-child,
+table.raw-data th:nth-child(2) { text-align: left; }
+
+table.raw-data td {
+  padding: 0.3rem 0.6rem;
+  text-align: right;
+  border-bottom: 1px solid var(--surface-alt);
+}
+
+table.raw-data td:first-child,
+table.raw-data td:nth-child(2) {
+  text-align: left;
+  color: var(--text-2);
+}
+
+table.raw-data tr:hover td { background: var(--accent-light); }
+
 .plot-container { width: 100%; min-height: 300px; }
 
 table.triangle td, table.triangle th { position: relative; }
@@ -423,3 +542,7 @@ table.triangle td.highlight-col::after,
 table.triangle th.highlight-col::after { background: rgba(45, 90, 39, 0.08); }
 table.triangle td.highlight-cell::after { background: rgba(45, 90, 39, 0.18); outline: 2px solid var(--accent); outline-offset: -1px; }
 table.compare tr:not(.total-row):hover td { background: var(--blue-light); }
+
+table.compare td.error-low { background: var(--accent-light); color: var(--accent-dark); font-weight: 500; }
+table.compare td.error-mid { background: #fdf3e0; color: #7a5c00; font-weight: 500; }
+table.compare td.error-high { background: var(--coral-light); color: var(--coral); font-weight: 500; }

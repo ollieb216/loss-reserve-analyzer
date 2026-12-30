@@ -29,12 +29,15 @@
 <div class="main">
   <div class="metrics-row" id="metrics">
     <div class="metric-group">
-      <div class="metric-group-header">Paid to date</div>
-      <div class="metric-group-body single">
+      <div class="metric-group-header">Actual losses</div>
+      <div class="metric-group-body">
         <div class="metric">
-          <div class="metric-label">Total paid losses</div>
-          <div class="metric-value" id="m-latest">--</div>
-          <div class="metric-desc">Sum of all cumulative paid losses across accident years</div>
+          <div class="metric-label">Ultimate</div>
+          <div class="metric-value" id="m-actual-ult">--</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">IBNR</div>
+          <div class="metric-value" id="m-actual-ibnr">--</div>
         </div>
       </div>
     </div>
@@ -43,11 +46,11 @@
       <div class="metric-group-body">
         <div class="metric">
           <div class="metric-label">Chain ladder</div>
-          <div class="metric-value accent" id="m-cl-ult">--</div>
+          <div class="metric-value" id="m-cl-ult">--</div>
         </div>
         <div class="metric">
           <div class="metric-label">Bornhuetter-Ferguson</div>
-          <div class="metric-value blue" id="m-bf-ult">--</div>
+          <div class="metric-value" id="m-bf-ult">--</div>
         </div>
       </div>
     </div>
@@ -56,15 +59,28 @@
       <div class="metric-group-body">
         <div class="metric">
           <div class="metric-label">Chain ladder</div>
-          <div class="metric-value accent" id="m-cl-ibnr">--</div>
-          <div class="metric-desc">Unpaid estimate</div>
+          <div class="metric-value" id="m-cl-ibnr">--</div>
         </div>
         <div class="metric">
           <div class="metric-label">Bornhuetter-Ferguson</div>
-          <div class="metric-value blue" id="m-bf-ibnr">--</div>
-          <div class="metric-desc">Unpaid estimate</div>
+          <div class="metric-value" id="m-bf-ibnr">--</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="card collapsible" style="margin-bottom: 1.25rem;">
+    <div class="card-header collapsible-header" id="raw-data-toggle">
+      <span>Raw data (long format)</span>
+      <span class="collapse-icon">&#9654;</span>
+    </div>
+    <div class="card-body collapsible-body" id="raw-data-body" style="display: none;">
+      <p class="raw-data-desc">
+        Each row represents one observation: a carrier's cumulative paid losses for a specific accident year
+        at a specific development lag. The pipeline pivots these rows into the triangle below.
+      </p>
+      <div class="raw-data-stats" id="raw-data-stats"></div>
+      <div class="triangle-wrap" id="raw-data-table"></div>
     </div>
   </div>
 
@@ -72,16 +88,18 @@
     <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
       <span>Loss triangle (cumulative paid losses)</span>
       <div class="toggle-group" id="tri-toggle">
-        <button class="toggle-btn active" data-mode="observed">Observed</button>
+        <button class="toggle-btn" data-mode="observed">Observed</button>
+        <button class="toggle-btn active" data-mode="actual">Actual</button>
         <button class="toggle-btn" data-mode="cl">Chain Ladder</button>
         <button class="toggle-btn" data-mode="bf">Bornhuetter-Ferguson</button>
       </div>
     </div>
     <div class="card-body">
       <div class="triangle-wrap" id="triangle-table"></div>
-      <div class="tri-legend" id="tri-legend" style="display: none;">
+      <div class="tri-legend" id="tri-legend">
         <span class="tri-legend-item"><span class="tri-legend-swatch observed"></span>Observed</span>
-        <span class="tri-legend-item"><span class="tri-legend-swatch projected"></span>Projected</span>
+        <span class="tri-legend-item tri-legend-projected" style="display: none;"><span class="tri-legend-swatch projected"></span>Projected</span>
+        <span class="tri-legend-item tri-legend-unobserved" style="display: none;"><span class="tri-legend-swatch unobserved"></span>Unobserved (future)</span>
       </div>
     </div>
   </div>
@@ -89,7 +107,17 @@
   <div class="card" style="margin-bottom: 1.25rem;">
     <div class="card-header">Selected development factors (volume weighted)</div>
     <div class="card-body">
+      <div class="factors-label">LDFs (age-to-age)</div>
       <div class="factors-row" id="factors-row"></div>
+      <div class="factors-label" style="margin-top: 0.75rem;">CDFs (cumulative)</div>
+      <div class="factors-row" id="cdfs-row"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-header">Reserve comparison by accident year</div>
+    <div class="card-body">
+      <div id="compare-table"></div>
     </div>
   </div>
 
@@ -101,13 +129,6 @@
     <div class="card">
       <div class="card-header">CL vs BF reserve comparison</div>
       <div class="card-body"><div class="plot-container" id="compare-plot"></div></div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top: 1.25rem;">
-    <div class="card-header">Reserve comparison by accident year</div>
-    <div class="card-body">
-      <div id="compare-table"></div>
     </div>
   </div>
 

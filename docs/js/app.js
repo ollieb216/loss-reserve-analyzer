@@ -1,10 +1,10 @@
-import { renderMetrics, renderTriangle, renderFactors, renderCompareTable } from './render.js';
+import { renderMetrics, renderRawData, renderTriangle, renderFactors, renderCompareTable } from './render.js';
 import { renderDevPlot, renderComparePlot } from './charts.js';
 
 let INDEX = [];
 let RESULTS = [];
 let currentResult = null;
-let triangleMode = 'observed';
+let triangleMode = 'actual';
 
 async function init() {
   const [indexRes, resultsRes] = await Promise.all([
@@ -37,8 +37,18 @@ async function init() {
     document.querySelectorAll('#tri-toggle .toggle-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     triangleMode = btn.dataset.mode;
-    document.getElementById('tri-legend').style.display = triangleMode === 'observed' ? 'none' : 'flex';
+    const legend = document.getElementById('tri-legend');
+    legend.style.display = 'flex';
+    legend.querySelector('.tri-legend-projected').style.display = (triangleMode === 'cl' || triangleMode === 'bf') ? '' : 'none';
+    legend.querySelector('.tri-legend-unobserved').style.display = triangleMode === 'observed' ? '' : 'none';
     renderTriangle(currentResult, triangleMode);
+  });
+
+  document.getElementById('raw-data-toggle').addEventListener('click', () => {
+    const card = document.getElementById('raw-data-toggle').closest('.collapsible');
+    const body = document.getElementById('raw-data-body');
+    card.classList.toggle('open');
+    body.style.display = card.classList.contains('open') ? 'block' : 'none';
   });
 
   updateCarriers('1767');
@@ -76,6 +86,7 @@ function render() {
   if (!currentResult) return;
 
   renderMetrics(currentResult);
+  renderRawData(currentResult);
   renderTriangle(currentResult, triangleMode);
   renderFactors(currentResult);
   renderDevPlot(currentResult);
